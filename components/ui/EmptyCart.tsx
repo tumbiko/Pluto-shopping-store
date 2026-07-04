@@ -3,7 +3,7 @@
 import { ShoppingCart } from "lucide-react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { emptyStuff } from "@/images";
+import emptyStuff from "@/images/banner/emptyStuff.jpg";
 import Image from "next/image";
 
 export default function EmptyCart() {

@@ -39,8 +39,8 @@ const LatestBlog = async () => {
             )}
 
             {/* Blog Info */}
-            <div className="bg-shop-light-bg dark:bg-[#1a1a1a] p-5 transition-colors duration-300">
-              <div className="text-xs flex items-center gap-5">
+            <div className="bg-shop-light-bg dark:bg-[#1a1a1a] p-3 sm:p-5 transition-colors duration-300">
+              <div className="text-xs flex flex-wrap items-center justify-between gap-y-2 gap-x-2 w-full">
                 {/* Category */}
                 <div className="flex items-center relative group cursor-pointer">
                   {blog?.blogcategories?.map((item, index) => (
@@ -55,9 +55,9 @@ const LatestBlog = async () => {
                 </div>
 
                 {/* Date */}
-                <p className="flex items-center gap-1 text-gray-500 dark:text-gray-400 relative group hover:text-shop_dark_green dark:hover:text-shop-golden hoverEffect p-0.5">
+                <p className="flex items-center gap-1 text-gray-500 dark:text-gray-400 relative group hover:text-shop-dark-yellow dark:hover:text-shop-golden hoverEffect p-0.5">
                   <Calendar size={15} />
-                  {dayjs(blog.publishedAt).format('MMMM D, YYYY')}
+                  {dayjs(blog.publishedAt).format('MMM D, YYYY')}
                   <span className="absolute left-0 bottom-0 bg-gray-400 dark:bg-gray-600 inline-block w-full h-[2px] group-hover:bg-shop-dark-yellow dark:group-hover:bg-shop-golden hoverEffect" />
                 </p>
               </div>

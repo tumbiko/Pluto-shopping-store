@@ -79,9 +79,9 @@ export const productType = defineType({
       },
     }),
     defineField({
-      name:"specifications",
-      title:"product specifications",
-      type:"string"
+      name: "specifications",
+      title: "product specifications",
+      type: "string"
     }),
     defineField({
       name: "variant",
