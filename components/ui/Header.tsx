@@ -14,16 +14,16 @@ const Header = async () => {
   const user = await currentUser();
 
   return (
-    <header className="bg-white/70 dark:bg-[#121212]/70 px-4 sm:px-6 md:px-8 py-2 sticky top-0 z-50 backdrop-blur-md transition-colors duration-300">
-      <Container className="px-0 flex items-center justify-between text-gray-600 dark:text-gray-300 border-b border-b-black/20 dark:border-b-gray-700 pb-4 pt-4 transition-colors duration-300">
-        <div className="w-auto md:w-1/3 flex items-center justify-start md:gap-0 gap-1.5 sm:gap-2.5">
+    <header className="bg-white/70 dark:bg-[#121212]/70 px-4 sm:px-2 lg:px-8 py-2 sticky top-0 z-50 backdrop-blur-md transition-colors duration-300">
+      <Container className="flex items-center justify-between text-gray-600 dark:text-gray-300 border-b border-b-black/20 dark:border-b-gray-700 pb-4 pt-4 px-0 sm:px-0 lg:px-0 transition-colors duration-300">
+        <div className="w-auto md:w-1/3 flex items-center justify-start md:gap-0 gap-2.5">
           <MobileMenu />
           <Logo className="text-black dark:text-white" />
         </div>
 
         <HeaderMenu />
 
-        <div className="w-auto md:w-1/3 flex items-center justify-end gap-2.5 sm:gap-4">
+        <div className="w-auto md:w-1/3 flex items-center justify-end gap-4">
           {/* Search Bar */}
           <SearchBar/>
           
