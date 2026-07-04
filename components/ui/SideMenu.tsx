@@ -43,9 +43,8 @@ const SideMenu: FC<SideBarProps> = ({ isOpen, onClose }) => {
 
   return (
     <div
-      className={`fixed inset-0 z-50 transition-transform duration-300 ${
-        isOpen ? 'translate-x-0' : '-translate-x-full'
-      }`}
+      className={`fixed inset-0 z-50 transition-transform duration-300 ${isOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
     >
       <div
         ref={sidebarRef}
@@ -69,11 +68,10 @@ const SideMenu: FC<SideBarProps> = ({ isOpen, onClose }) => {
               href={item?.href}
               key={item?.name}
               onClick={onClose}
-              className={`hover:text-shop-dark-yellow dark:hover:text-shop-golden transition-colors duration-200 ${
-                pathname === item?.href
+              className={`hover:text-shop-dark-yellow dark:hover:text-shop-golden transition-colors duration-200 ${pathname === item?.href
                   ? 'text-shop-dark-yellow dark:text-shop-golden font-bold'
                   : 'text-gray-700 dark:text-gray-300'
-              }`}
+                }`}
             >
               {item?.name}
             </Link>
@@ -82,11 +80,10 @@ const SideMenu: FC<SideBarProps> = ({ isOpen, onClose }) => {
           <Link
             href="/trackdelivery"
             onClick={onClose}
-            className={`hover:text-shop-dark-yellow dark:hover:text-shop-golden transition-colors duration-200 ${
-              pathname === '/trackdelivery'
+            className={`hover:text-shop-dark-yellow dark:hover:text-shop-golden transition-colors duration-200 ${pathname === '/trackdelivery'
                 ? 'text-shop-dark-yellow dark:text-shop-golden font-bold'
                 : 'text-gray-700 dark:text-gray-300'
-            }`}
+              }`}
           >
             Track Delivery
           </Link>
