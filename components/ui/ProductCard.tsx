@@ -1,6 +1,7 @@
 import { Product } from '@/sanity.types'
 import { urlFor } from '@/sanity/lib/image'
-import { Flame, StarIcon } from 'lucide-react'
+import { Flame } from 'lucide-react'
+import StarRating from '@/components/reviews/StarRating'
 import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
@@ -61,24 +62,24 @@ const ProductCard = ({ product }: { product: Product }) => {
           <Link href={`/product/${product?.slug?.current}`}>{product?.name}</Link>
         </h1>
 
-        {/* Rating */}
-        <div className="flex items-center gap-2">
-          <div className="flex items-center">
-            {[...Array(5)].map((_, index) => {
-              const filled = index < 4
-              return (
-                <StarIcon
-                  key={index}
-                  size={12}
-                  stroke="#facc15"
-                  fill={filled ? '#fde047' : 'none'}
-                  className="mr-0.5"
-                />
-              )
-            })}
-          </div>
-          <p className="text-xs tracking-wide text-neutral-500 dark:text-neutral-400">5 reviews</p>
-        </div>
+        {/* Rating (from verified customer reviews) */}
+        {(() => {
+          const { ratingAverage = 0, ratingCount = 0 } = product as { ratingAverage?: number; ratingCount?: number }
+          return (
+            <div className="flex items-center gap-1.5 min-h-4">
+              {ratingCount > 0 ? (
+                <>
+                  <StarRating value={ratingAverage} size={12} />
+                  <p className="text-xs tracking-wide text-neutral-500 dark:text-neutral-400">
+                    {ratingAverage.toFixed(1)} ({ratingCount})
+                  </p>
+                </>
+              ) : (
+                <p className="text-xs tracking-wide text-neutral-400 dark:text-neutral-500">No reviews yet</p>
+              )}
+            </div>
+          )
+        })()}
 
         {/* Stock */}
         <div className="flex items-center gap-2.5"> 

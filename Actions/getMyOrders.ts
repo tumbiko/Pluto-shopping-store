@@ -12,6 +12,7 @@ export interface MyOrder {
       name: string;
       price: number;
       images: any[];
+      slug?: { current?: string };
     };
     quantity: number;
   }[];
@@ -29,7 +30,8 @@ export async function getMyOrders(userId: string): Promise<MyOrder[]> {
       product->{
         name,
         price,
-        images
+        images,
+        slug
       },
       quantity
     }

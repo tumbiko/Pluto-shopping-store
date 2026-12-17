@@ -103,6 +103,20 @@ export const productType = defineType({
       description: "Toggle to Featured on or off",
       initialValue: false,
     }),
+    defineField({
+      name: "ratingAverage",
+      title: "Average Rating",
+      type: "number",
+      description: "Calculated automatically from published customer reviews.",
+      readOnly: true,
+    }),
+    defineField({
+      name: "ratingCount",
+      title: "Number of Reviews",
+      type: "number",
+      description: "Calculated automatically from published customer reviews.",
+      readOnly: true,
+    }),
   ],
   preview: {
     select: {

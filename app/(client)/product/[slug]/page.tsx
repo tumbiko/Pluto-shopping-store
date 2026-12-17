@@ -5,7 +5,10 @@ import ImageView from '@/components/ui/ImageView';
 import PriceView from '@/components/ui/PriceView';
 import TabNavigation from '@/components/ui/TabNavigation';
 import { getProductBySlug } from '@/sanity/queries';
-import { CornerDownLeft, StarIcon, Truck } from 'lucide-react';
+import { CornerDownLeft, Truck } from 'lucide-react';
+import StarRating from '@/components/reviews/StarRating';
+import ReviewsSection from '@/components/reviews/ReviewsSection';
+import { getProductReviews } from '@/lib/reviews';
 import React from 'react';
 import { FaRegQuestionCircle } from 'react-icons/fa';
 import { FiShare2 } from 'react-icons/fi';
@@ -47,6 +50,7 @@ const SingleProductPage = async ({
   // Cast the sanitized object to Product so the UI components expecting Product type are satisfied.
   // This is safe because we've removed null/undefined entries from arrays.
   const product = sanitized as Product;
+  const { reviews, stats } = await getProductReviews(product._id);
 
   return (
     <>
@@ -61,17 +65,19 @@ const SingleProductPage = async ({
             <p className="text-gray-600 text-sm tracking-wide">
               {product?.specifications || 'No specifications available'}
             </p>
-            <div className="flex items-center gap-0.5 text-xs">
-              {[...Array(5)].map((_, index) => (
-                <StarIcon
-                  key={index}
-                  size={12}
-                  className="text-shop-golden/50"
-                  fill={'#fb6c08'}
-                />
-              ))}
-              <p className="font-semibold">{`(120)`}</p>
-            </div>
+            <a href="#reviews" className="inline-flex items-center gap-2 text-xs hover:underline underline-offset-2">
+              <StarRating value={stats.average} size={14} />
+              {stats.count > 0 ? (
+                <span className="font-semibold">
+                  {stats.average.toFixed(1)}{' '}
+                  <span className="font-normal text-gray-500 dark:text-gray-400">
+                    ({stats.count} review{stats.count === 1 ? '' : 's'})
+                  </span>
+                </span>
+              ) : (
+                <span className="text-gray-500 dark:text-gray-400">No reviews yet</span>
+              )}
+            </a>
           </div>
 
           <div className="space-y-2 border-t border-b border-gray-200 py-5">
@@ -145,7 +151,11 @@ const SingleProductPage = async ({
         </div>
       </Container>
 
-      <TabNavigation product={product} />
+      <TabNavigation
+        product={product}
+        reviewCount={stats.count}
+        reviewsContent={<ReviewsSection productId={product._id} reviews={reviews} stats={stats} />}
+      />
     </>
   );
 };

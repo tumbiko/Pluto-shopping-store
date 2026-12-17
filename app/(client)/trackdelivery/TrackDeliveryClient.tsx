@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from "react";
 import { Search, Package, Clock, Truck, CheckCircle, AlertCircle } from "lucide-react";
 import Link from "next/link";
+import { PURCHASED_STATUSES } from "@/lib/reviewRules";
 import Image from "next/image";
 import { urlFor } from "@/sanity/lib/image";
 import PriceFormatter from "@/components/ui/PriceFormatter";
@@ -169,6 +170,14 @@ export default function TrackDeliveryClient({ orders }: TrackDeliveryClientProps
                       <div className="mt-1">
                         <PriceFormatter amount={item.product?.price * item.quantity} className="text-sm font-bold text-gray-900 dark:text-gray-100" />
                       </div>
+                      {PURCHASED_STATUSES.includes(order.status || "") && item.product?.slug?.current && (
+                        <Link
+                          href={`/product/${item.product.slug.current}#write-review`}
+                          className="mt-2 inline-flex items-center gap-1 rounded-full border border-shop-dark-yellow/40 px-3 py-1 text-xs font-semibold text-shop-dark-yellow dark:text-shop-golden hover:bg-shop-dark-yellow/10 transition-colors"
+                        >
+                          ★ Write a review
+                        </Link>
+                      )}
                     </div>
                   </div>
                 ))}

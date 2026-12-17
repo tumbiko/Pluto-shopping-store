@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Container from "../Container";
 
 type Review = {
@@ -18,6 +18,9 @@ type ProductForTabs = {
 
 interface Props {
   product?: ProductForTabs | null;
+  /** Rendered in the Reviews tab (real customer reviews) */
+  reviewsContent?: React.ReactNode;
+  reviewCount?: number;
 }
 
 /* Minimal Portable Text block typing used for simple text extraction */
@@ -45,18 +48,33 @@ const renderPortableText = (blocks?: PortableBlock[] | null) => {
 
 type TabKey = "description" | "additional" | "reviews";
 
-const TabNavigation = ({ product }: Props) => {
+const TabNavigation = ({ product, reviewsContent, reviewCount }: Props) => {
   const [active, setActive] = useState<TabKey>("description");
+
+  // Links to #reviews or #write-review open the Reviews tab and scroll to it
+  useEffect(() => {
+    const openFromHash = () => {
+      if (window.location.hash === "#reviews" || window.location.hash === "#write-review") {
+        setActive("reviews");
+        requestAnimationFrame(() =>
+          document.getElementById("product-tabs")?.scrollIntoView({ behavior: "smooth", block: "start" })
+        );
+      }
+    };
+    openFromHash();
+    window.addEventListener("hashchange", openFromHash);
+    return () => window.removeEventListener("hashchange", openFromHash);
+  }, []);
 
   const tabs: { key: TabKey; label: string }[] = [
     { key: "description", label: "Description" },
     { key: "additional", label: "Additional Information" },
-    { key: "reviews", label: `Reviews (${product?.reviews?.length ?? 0})` },
+    { key: "reviews", label: `Reviews (${reviewCount ?? product?.reviews?.length ?? 0})` },
   ];
 
   return (
     <Container>
-      <section className="w-full mt-8">
+      <section id="product-tabs" className="w-full mt-8 scroll-mt-24">
         <div className="border-t pt-6">
           {/* Tab buttons container */}
           <nav className="flex gap-2 mb-6 p-1 rounded-md overflow-hidden bg-gray-100 max-w-3xl">
@@ -74,7 +92,7 @@ const TabNavigation = ({ product }: Props) => {
           </nav>
 
           {/* Tab content */}
-          <div className="min-h-[120px">
+          <div className="min-h-[120px]">
             {active === "description" && (
               <div className="prose max-w-none text-sm text-gray-700">
                 {typeof product?.description === "string" ? (
@@ -108,41 +126,7 @@ const TabNavigation = ({ product }: Props) => {
               </div>
             )}
 
-            {active === "reviews" && (
-              <div className="space-y-4">
-                {product?.reviews && product.reviews.length > 0 ? (
-                  product.reviews.map((r) => (
-                    <div
-                      key={r._id ?? `${r.author}-${r.createdAt}`}
-                      className="border rounded-md p-4 bg-white"
-                    >
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="font-semibold text-sm">
-                            {r.author ?? "Anonymous"}
-                          </p>
-                          <p className="text-xs text-gray-500">
-                            {r.createdAt
-                              ? new Date(r.createdAt).toLocaleDateString()
-                              : ""}
-                          </p>
-                        </div>
-                        <div className="text-sm text-yellow-500 font-semibold">
-                          {Array.from({
-                            length: Math.max(0, Math.round(r.rating ?? 0)),
-                          }).map((_, i) => (
-                            <span key={i}>★</span>
-                          ))}
-                        </div>
-                      </div>
-                      <p className="mt-2 text-sm text-gray-700">{r.text}</p>
-                    </div>
-                  ))
-                ) : (
-                  <p className="text-gray-500">No reviews yet.</p>
-                )}
-              </div>
-            )}
+            {active === "reviews" && (reviewsContent ?? <p className="text-gray-500">No reviews yet.</p>)}
           </div>
         </div>
       </section>
