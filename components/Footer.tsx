@@ -4,7 +4,8 @@ import Container from './Container';
 import Logo from './ui/Logo';
 import SocialMedia from './ui/SocialMedia';
 import { SubText, SubTitle } from './ui/text';
-import { categoriesData, quickLinksData } from '@/constants/data';
+import { categoriesData } from '@/constants/data';
+import { INFO_PAGES } from '@/lib/storeInfo';
 import Link from 'next/link';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
@@ -20,7 +21,7 @@ const Footer = () => {
           <div className="space-y-4">
             <Logo className="text-black dark:text-white" />
             <SubText className="text-gray-600 dark:text-gray-400">
-              Discover curated furniture collections at Pluto shopping store, blending style and comfort to elevate your living spaces.
+              Quality electronics and appliances from Pluto Shopping Store, with easy mobile money checkout and delivery across Malawi.
             </SubText>
             <SocialMedia
               iconClassName="border-black/60 dark:border-gray-400 hover:border-shop-dark-yellow dark:hover:border-shop-golden hover:text-shop-dark-yellow dark:hover:text-shop-golden"
@@ -31,9 +32,9 @@ const Footer = () => {
 
           {/* Quick Links */}
           <div>
-            <SubTitle className="text-black dark:text-white">Quick Links</SubTitle>
-            <ul className="mt-4 space-y-3 text-gray-600 dark:text-gray-400 capitalize">
-              {quickLinksData?.map((item) => (
+            <SubTitle className="text-black dark:text-white">Help &amp; Information</SubTitle>
+            <ul className="mt-4 space-y-3 text-gray-600 dark:text-gray-400">
+              {INFO_PAGES.map((item) => (
                 <li key={item?.name}>
                   <Link
                     href={item?.href}

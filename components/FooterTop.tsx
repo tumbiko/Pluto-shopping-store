@@ -1,6 +1,7 @@
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import React from "react";
 import Container from "./Container";
+import { STORE } from "@/lib/storeInfo";
 
 interface ContactItemData {
   title: string;
@@ -11,28 +12,28 @@ interface ContactItemData {
 const data: ContactItemData[] = [
   {
     title: "Visit Us",
-    subtitle: "Mzuzu, Malawi",
+    subtitle: STORE.location,
     icon: (
       <MapPin className="h-6 w-6 text-gray-600 dark:text-gray-300 group-hover:text-shop-dark-yellow dark:group-hover:text-shop-golden transition-colors" />
     ),
   },
   {
     title: "Contact Us",
-    subtitle: "+265 992 047 025",
+    subtitle: STORE.phone,
     icon: (
       <Phone className="h-6 w-6 text-gray-600 dark:text-gray-300 group-hover:text-shop-dark-yellow dark:group-hover:text-shop-golden transition-colors" />
     ),
   },
   {
     title: "Working Hours",
-    subtitle: "Mon - Sat: 10:00 AM - 7:00 PM",
+    subtitle: STORE.hours,
     icon: (
       <Clock className="h-6 w-6 text-gray-600 dark:text-gray-300 group-hover:text-shop-dark-yellow dark:group-hover:text-shop-golden transition-colors" />
     ),
   },
   {
     title: "Email Us",
-    subtitle: "vitumbiko2121@gmail.com",
+    subtitle: STORE.email,
     icon: (
       <Mail className="h-6 w-6 text-gray-600 dark:text-gray-300 group-hover:text-shop-dark-yellow dark:group-hover:text-shop-golden transition-colors" />
     ),

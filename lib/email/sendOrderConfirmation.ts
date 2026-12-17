@@ -1,4 +1,4 @@
-import nodemailer from "nodemailer";
+import { escapeHtml, getMailTransport } from "@/lib/email/transport";
 import { backendClient } from "@/sanity/lib/backendClient";
 import { urlFor } from "@/sanity/lib/image";
 
@@ -50,31 +50,11 @@ const ORDER_QUERY = `*[_type == "order" && _id == $id][0]{
   products[]{quantity, product->{name, price, images}}
 }`;
 
-function escapeHtml(value: unknown): string {
-  return String(value ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
 
 function formatMwk(amount: number): string {
   return `MWK ${amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-function getTransport() {
-  const user = process.env.EMAIL_USER;
-  const pass = process.env.EMAIL_APP_PASSWORD;
-  if (!user || !pass) return null;
-  return {
-    user,
-    transport: nodemailer.createTransport({
-      service: "gmail",
-      auth: { user, pass: pass.replace(/\s+/g, "") },
-    }),
-  };
-}
 
 export function buildEmail(order: OrderForEmail) {
   const firstName = (order.address?.name || order.customerName || "there").split(" ")[0];
@@ -240,7 +220,7 @@ export function buildEmail(order: OrderForEmail) {
 
 export async function sendOrderConfirmationEmail(sanityOrderId: string | null | undefined): Promise<void> {
   if (!sanityOrderId) return;
-  const mail = getTransport();
+  const mail = getMailTransport();
   if (!mail) {
     console.warn("📧 Order email skipped: EMAIL_USER / EMAIL_APP_PASSWORD not set.");
     return;
