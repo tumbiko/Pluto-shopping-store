@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { backendClient } from "@/sanity/lib/backendClient";
 import prisma from "@/lib/prisma";
+import { sendOrderConfirmationEmail } from "@/lib/email/sendOrderConfirmation";
 
 export async function POST(req: NextRequest) {
   try {
@@ -124,6 +125,9 @@ export async function POST(req: NextRequest) {
               }
             }
           } // close the else block for status === "paid"
+
+          // Email the customer (sends once per order; retried on later calls if it failed)
+          await sendOrderConfirmationEmail(sanityOrder._id);
         } else {
           console.error("❌ Sanity order not found for chargeId:", chargeId);
         }

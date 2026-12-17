@@ -5,15 +5,15 @@ export function useOutsideClick<T extends HTMLElement = HTMLElement>(callback: (
     React.useEffect(() => {
         if (!active) return;
 
-        const handleClickOutside = (e: MouseEvent) => {
+        const handleClickOutside = (e: PointerEvent) => {
             if (ref.current && !ref.current.contains(e.target as Node)) {
                 callback();
             }
         };
 
-        document.addEventListener("mousedown", handleClickOutside);
+        document.addEventListener("pointerdown", handleClickOutside);
         return () => {
-            document.removeEventListener("mousedown", handleClickOutside);
+            document.removeEventListener("pointerdown", handleClickOutside);
         };
     }, [callback, active]);
     return ref;

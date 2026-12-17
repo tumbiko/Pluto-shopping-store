@@ -99,7 +99,7 @@ const SearchBar = () => {
   };
 
   useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
+    function handleClickOutside(e: PointerEvent) {
       if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
         setMobileOpen(false);
         setDesktopOpen(false);
@@ -111,10 +111,10 @@ const SearchBar = () => {
         setDesktopOpen(false);
       }
     }
-    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("pointerdown", handleClickOutside);
     document.addEventListener("keydown", handleEsc);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("pointerdown", handleClickOutside);
       document.removeEventListener("keydown", handleEsc);
     };
   }, []);
@@ -150,11 +150,12 @@ const SearchBar = () => {
         <Search className="w-5 h-5 text-gray-400 dark:text-gray-500 mr-2 transition-colors duration-300" />
         <input
           ref={inputRef}
-          type="text"
+          type="search"
+          enterKeyHint="search"
           placeholder="Search products..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="bg-transparent outline-none w-full text-gray-800 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 transition-colors duration-300"
+          className="bg-transparent outline-none w-full text-base text-gray-800 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 transition-colors duration-300"
         />
       </div>
 
@@ -178,18 +179,19 @@ const SearchBar = () => {
               <Search className="w-5 h-5 text-gray-400 dark:text-gray-500 mr-2 transition-colors duration-300" />
               <input
                 ref={inputRef}
-                type="text"
+                type="search"
+                enterKeyHint="search"
                 placeholder="Search products..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                className="bg-transparent outline-none w-full text-gray-800 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 transition-colors duration-300"
+                className="bg-transparent outline-none w-full text-base text-gray-800 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 transition-colors duration-300"
               />
               <button type="button" onClick={clearAndClose} aria-label="Close search" className="ml-2 p-1 rounded">
                 <X className="w-5 h-5 text-gray-600 dark:text-gray-300 transition-colors duration-300" />
               </button>
             </div>
 
-            <div className="max-h-60 overflow-y-auto">
+            <div className="max-h-60 overflow-y-auto overscroll-contain">
               {query ? (
                 loading ? (
                   <p className="p-3 text-sm text-gray-500 dark:text-gray-300 transition-colors duration-300">Searching...</p>
@@ -229,23 +231,24 @@ const SearchBar = () => {
 
       {/* MOBILE expanded search */}
       {mobileOpen && (
-        <div className="sm:hidden fixed left-4 right-4 top-4 z-50">
+        <div className="sm:hidden fixed left-4 right-4 top-[calc(1rem+env(safe-area-inset-top))] z-50">
           <div className="flex items-center bg-white dark:bg-[#1a1a1a] border border-gray-300 dark:border-gray-700 rounded-full px-3 py-1 w-full shadow transition-colors duration-300">
             <Search className="w-5 h-5 text-gray-400 dark:text-gray-500 mr-2 transition-colors duration-300" />
             <input
               ref={inputRef}
-              type="text"
+              type="search"
+              enterKeyHint="search"
               placeholder="Search products..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="bg-transparent outline-none w-full text-gray-800 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 transition-colors duration-300"
+              className="bg-transparent outline-none w-full text-base text-gray-800 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 transition-colors duration-300"
             />
             <button type="button" onClick={clearAndClose} aria-label="Close search" className="ml-2 p-1 rounded">
               <X className="w-5 h-5 text-gray-600 dark:text-gray-300 transition-colors duration-300" />
             </button>
           </div>
 
-          <div className="mt-2 w-full bg-white dark:bg-[#1a1a1a] border border-gray-300 dark:border-gray-700 rounded-lg shadow-lg max-h-72 overflow-y-auto transition-colors duration-300">
+          <div className="mt-2 w-full bg-white dark:bg-[#1a1a1a] border border-gray-300 dark:border-gray-700 rounded-lg shadow-lg max-h-72 overflow-y-auto overscroll-contain transition-colors duration-300">
             {loading ? (
               <p className="p-3 text-sm text-gray-500 dark:text-gray-300 transition-colors duration-300">Searching...</p>
             ) : query && results.length > 0 ? (

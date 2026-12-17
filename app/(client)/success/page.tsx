@@ -122,16 +122,22 @@ const SuccessPageContent = () => {
                 ? "Waiting for PayChangu to process your mobile money payment..."
                 : `Still checking... (${secondsElapsed}s elapsed)`}
             </p>
-            <div className="flex justify-center gap-1.5 mt-5">
+            <div className="flex justify-center gap-1.5 mt-5" aria-hidden="true">
               {Array.from({ length: MAX_POLLS }).map((_, i) => (
                 <div
                   key={i}
-                  className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
-                    i < pollCount 
-                      ? "bg-shop-dark-yellow dark:bg-shop-golden scale-110" 
+                  className={`relative w-2.5 h-2.5 rounded-full transition-all duration-300 ${
+                    i < pollCount
+                      ? "bg-shop-dark-yellow dark:bg-shop-golden scale-110"
                       : "bg-gray-200 dark:bg-gray-700"
                   }`}
-                />
+                >
+                  {/* Light passing through, staggered so it travels left → right */}
+                  <span
+                    className="dot-light"
+                    style={{ "--dot-delay": `${i * 0.12}s` } as React.CSSProperties}
+                  />
+                </div>
               ))}
             </div>
           </div>

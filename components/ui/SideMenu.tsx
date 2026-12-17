@@ -49,14 +49,14 @@ const SideMenu: FC<SideBarProps> = ({ isOpen, onClose }) => {
     >
       {/* Backdrop Overlay */}
       <div
-        className="absolute inset-0 bg-black/40 dark:bg-black/60 backdrop-blur-[1px] transition-opacity duration-300"
+        className="absolute inset-0 bg-black/40 dark:bg-black/60 backdrop-blur-[1px] transition-opacity duration-300 cursor-pointer"
         onClick={onClose}
       />
 
       {/* Sidebar Panel */}
       <div
         ref={sidebarRef}
-        className={`h-screen w-[77%] max-w-4xl bg-white dark:bg-black border-r border-gray-200 dark:border-neutral-900 p-10 flex flex-col gap-6 relative transition-all duration-300 transform text-gray-900 dark:text-white shadow-2xl ${
+        className={`h-screen h-dvh w-[77%] max-w-4xl bg-white dark:bg-black border-r border-gray-200 dark:border-neutral-900 px-10 pt-[calc(2.5rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))] flex flex-col gap-6 relative overflow-y-auto overscroll-contain transition-all duration-300 transform text-gray-900 dark:text-white shadow-2xl ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -130,8 +130,10 @@ const SideMenu: FC<SideBarProps> = ({ isOpen, onClose }) => {
 
         {/* Dark Mode Toggle */}
         <button
+          type="button"
           onClick={toggleTheme}
-          className="absolute bottom-24 right-10 p-3 rounded-full border border-gray-200 dark:border-neutral-800 bg-gray-50 dark:bg-neutral-900 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-neutral-800 flex items-center justify-center transition-all duration-300 shadow-md"
+          aria-label="Toggle color theme"
+          className="mt-auto self-end p-3 rounded-full border border-gray-200 dark:border-neutral-800 bg-gray-50 dark:bg-neutral-900 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-neutral-800 flex items-center justify-center transition-all duration-300 shadow-md"
         >
           {isDark ? <Sun className="w-5 h-5 text-shop-dark-yellow dark:text-shop-golden" /> : <Moon className="w-5 h-5" />}
         </button>

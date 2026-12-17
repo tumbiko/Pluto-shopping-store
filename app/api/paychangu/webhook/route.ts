@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { backendClient } from "@/sanity/lib/backendClient";
 import { createOrderInSanity as createOrderInSanityImported } from "@/Actions/CreateOrderInSanity";
+import { sendOrderConfirmationEmail } from "@/lib/email/sendOrderConfirmation";
 import prisma from "@/lib/prisma";
 
 type OrderProductItem = {
@@ -521,6 +522,8 @@ export async function POST(req: NextRequest) {
       try {
         const result = await upsertOrderFromVerification(verifyJson);
         console.log(`${LOG_PREFIX} Upsert result:`, result);
+        // Verified payment: email the customer (sends once per order)
+        await sendOrderConfirmationEmail((result as { orderId?: string | null } | undefined)?.orderId);
         return NextResponse.json({ received: true, result });
       } catch (err) {
         console.error(`${LOG_PREFIX} Error creating/updating order from verify json:`, err);

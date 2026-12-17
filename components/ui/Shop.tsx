@@ -133,7 +133,7 @@ const Shop = ({ categories, brands }: Props) => {
 
           {/* Sidebar: auto-width to content but capped so it never dominates */}
           <aside
-            className='sticky top-20 scrollbar-hide self-start max-h-[calc(100vh-160px)] overflow-y-auto w-max max-w-[45%] min-w-[9rem] md:w-72 md:min-w-[18rem] pb-5 md:border-r border-r-shop-dark-yellow pr-2'
+            className='sticky top-20 scrollbar-hide self-start max-h-[calc(100dvh-160px)] overflow-y-auto overscroll-contain w-max max-w-[45%] min-w-[9rem] md:w-72 md:min-w-[18rem] pb-5 md:border-r border-r-shop-dark-yellow pr-2'
             aria-label='Filters'
           >
             <CategoryList

@@ -30,19 +30,37 @@ export async function POST(req: NextRequest) {
     // We generate a local orderNumber to identify the order initially
     const localOrderNumber = metadata?.orderNumber;
 
-    if (items && metadata) {
-      try {
-        const { createOrderInPostgres } = await import("@/Actions/createOrderInPostgres");
-        const { createOrderInSanity } = await import("@/Actions/CreateOrderInSanity");
-        await Promise.all([
-          createOrderInPostgres(items, metadata),
-          createOrderInSanity(items, metadata)
-        ]);
-        console.log("✅ Pending order created in Postgres and Sanity with local orderNumber:", localOrderNumber);
-      } catch (e) {
-        console.error("❌ Error creating pending order in DBs:", e);
-      }
+    if (!Array.isArray(items) || items.length === 0 || !metadata?.orderNumber) {
+      return NextResponse.json(
+        { status: "failed", message: "Missing order items or order number" },
+        { status: 400 }
+      );
     }
+
+    // Default quantity to 1 so older clients that omit it still store a valid order
+    const normalizedItems = items.map((it: any) => ({
+      ...it,
+      quantity: Number(it?.quantity) > 0 ? Number(it.quantity) : 1,
+    }));
+
+    // Create the pending order BEFORE charging. If Sanity (which the web and
+    // mobile order pages read from) fails, do not charge the customer for an
+    // order that will never appear.
+    const { createOrderInPostgres } = await import("@/Actions/createOrderInPostgres");
+    const { createOrderInSanity } = await import("@/Actions/CreateOrderInSanity");
+    const [, sanityResult] = await Promise.allSettled([
+      createOrderInPostgres(normalizedItems, metadata),
+      createOrderInSanity(normalizedItems, metadata),
+    ]);
+
+    if (sanityResult.status === "rejected") {
+      console.error("❌ Failed to create pending order in Sanity:", sanityResult.reason);
+      return NextResponse.json(
+        { status: "failed", message: "Could not create your order. You have not been charged." },
+        { status: 500 }
+      );
+    }
+    console.log("✅ Pending order created with local orderNumber:", localOrderNumber);
 
     // ✅ Call the official initialize endpoint
     const res = await fetch(
@@ -76,7 +94,8 @@ export async function POST(req: NextRequest) {
         const prisma = (await import("@/lib/prisma")).default;
         const { backendClient } = await import("@/sanity/lib/backendClient");
         
-        await prisma.order.update({
+        // updateMany: no throw if the Postgres row was never created
+        await prisma.order.updateMany({
           where: { orderNumber: localOrderNumber },
           data: { payChanguChargeId: String(chargeId) }
         });

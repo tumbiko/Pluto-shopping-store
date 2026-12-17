@@ -184,11 +184,20 @@
 }
 
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
+  }
   * {
     @apply border-border outline-ring/50;
   }
   body {
      @apply bg-[rgb(var(--color-bg))] text-[rgb(var(--color-text))] transition-colors duration-300;
+     overflow-x: clip;
+     -webkit-tap-highlight-color: transparent;
+  }
+  button, a, [role="button"], input, select, textarea {
+    touch-action: manipulation;
   }
   .hoverEffect{
     @apply transition-all duration-300 ease-in-out;
@@ -200,4 +209,29 @@
 
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
+}
+
+/* Payment-confirming dots: a light sweeps left to right through the row.
+   Each dot's light runs the same cycle, offset by --dot-delay. */
+@keyframes dot-light-sweep {
+  0%   { opacity: 0; transform: scale(0.5); }
+  8%   { opacity: 1; transform: scale(1.15); }
+  22%  { opacity: 0; transform: scale(0.8); }
+  100% { opacity: 0; transform: scale(0.5); }
+}
+
+.dot-light {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #dcfce7 0%, #22c55e 70%);
+  box-shadow: 0 0 8px 2px rgba(34, 197, 94, 0.75);
+  opacity: 0;
+  animation: dot-light-sweep 2s ease-in-out infinite;
+  animation-delay: var(--dot-delay, 0s);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot-light { animation: none; }
 }

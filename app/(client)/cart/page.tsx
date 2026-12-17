@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import EmptyCart from "@/components/ui/EmptyCart";
 import { Label } from "@/components/ui/label";
+import { detectOperatorFromPhone, OPERATOR_REF_IDS } from "@/lib/mobileOperator";
 import NoAccessToCart from "@/components/ui/NoAccessToCart";
 import PriceFormatter from "@/components/ui/PriceFormatter";
 import QuantityButtons from "@/components/ui/QuantityButtons";
@@ -76,7 +77,6 @@ const CartPage: React.FC = () => {
   const [operators, setOperators] = useState<Operator[]>([]);
   const [addresses, setAddresses] = useState<ExtendedSanityAddress[] | null>(null);
   const [selectedAddress, setSelectedAddress] = useState<ExtendedSanityAddress | null>(null);
-  const [selectedOperatorRefId, setSelectedOperatorRefId] = useState<string>("");
   const [loading, setLoading] = useState(false);
 
   // store API (assumed stable)
@@ -105,7 +105,6 @@ const CartPage: React.FC = () => {
       setAddresses(data ?? []);
       const defaultAddr = data?.find((a) => a.default);
       setSelectedAddress(defaultAddr ?? (data && data.length ? data[0] : null));
-      if (defaultAddr?.operatorRefId) setSelectedOperatorRefId(defaultAddr.operatorRefId);
     } catch (error) {
       console.error("Address fetching error", error);
       setAddresses([]);
@@ -138,7 +137,8 @@ const CartPage: React.FC = () => {
     }
   }, [user, fetchAddresses, fetchOperators]);
 
-  // Helper: resolve a ref_id for an address (prefer operatorRefId; else map short_code -> ref_id)
+  // The operator comes from the address (set when the address is saved).
+  // Order: saved ref_id → saved operator id/short_code → phone prefix.
   const resolveOperatorRefId = (addr: ExtendedSanityAddress | null): string | null => {
     if (!addr) return null;
     if (addr.operatorRefId) return addr.operatorRefId;
@@ -146,9 +146,19 @@ const CartPage: React.FC = () => {
       const found = operators.find(
         (op) => op.short_code === addr.operator || String(op.id) === addr.operator
       );
-      return found ? found.ref_id : null;
+      if (found) return found.ref_id;
     }
-    return null;
+    const detected = detectOperatorFromPhone(addr.phone);
+    return detected ? OPERATOR_REF_IDS[detected] : null;
+  };
+
+  const operatorNameFor = (addr: ExtendedSanityAddress | null): string => {
+    const refId = resolveOperatorRefId(addr);
+    return (
+      (refId && operators.find((o) => o.ref_id === refId)?.name) ||
+      (addr?.operator && /[A-Za-z]{3,}/.test(addr.operator) ? addr.operator : "") ||
+      "Not set"
+    );
   };
 
   // Reset cart with confirmation
@@ -166,9 +176,9 @@ const handleCheckout = async () => {
     return;
   }
 
-  const operatorRefId = selectedOperatorRefId || resolveOperatorRefId(selectedAddress);
+  const operatorRefId = resolveOperatorRefId(selectedAddress);
   if (!operatorRefId) {
-    toast.error("Selected address does not have a mobile money operator configured.");
+    toast.error("This address has no mobile money operator. Edit the address to set one.");
     return;
   }
 
@@ -435,7 +445,6 @@ const pollPaymentStatus = async (chargeId: string) => {
                                 const found = addresses.find((a) => a._id.toString() === val);
                                 if (found) {
                                   setSelectedAddress(found);
-                                  setSelectedOperatorRefId(found.operatorRefId ?? "");
                                 }
                               }}
                             >
@@ -444,7 +453,6 @@ const pollPaymentStatus = async (chargeId: string) => {
                                   key={address._id}
                                   onClick={() => {
                                     setSelectedAddress(address);
-                                    setSelectedOperatorRefId(address.operatorRefId ?? "");
                                   }}
                                   className={`flex items-center space-x-2 mb-4 cursor-pointer ${
                                     selectedAddress?._id === address._id
@@ -462,14 +470,7 @@ const pollPaymentStatus = async (chargeId: string) => {
                                     </span>
                                     <span className="text-sm text-gray-500">
                                       Operator:{" "}
-                                      {(
-                                        (address.operatorRefId &&
-                                          operators.find((o) => o.ref_id === address.operatorRefId)?.name) ||
-                                        address.operator ||
-                                        (resolveOperatorRefId(address)
-                                          ? operators.find((o) => o.ref_id === resolveOperatorRefId(address))?.name
-                                          : "Not set")
-                                      )}
+                                      {operatorNameFor(address)}
                                     </span>
                                   </Label>
                                 </div>
@@ -507,25 +508,24 @@ const pollPaymentStatus = async (chargeId: string) => {
                         />
                       </div>
 
-                      {/* Operator select for mobile checkout */}
-                      <div>
-                        <Label>Mobile Money Operator</Label>
-                        <select
-                          value={
-                            selectedOperatorRefId ||
-                            (selectedAddress ? resolveOperatorRefId(selectedAddress) ?? "" : "")
-                          }
-                          onChange={(e) => setSelectedOperatorRefId(e.target.value)}
-                          className="w-full p-2 border rounded"
-                        >
-                          <option value="">Select Mobile Money Operator</option>
-                          {operators.map((op) => (
-                            <option key={op.id} value={op.ref_id}>
-                              {op.name}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
+                      {/* Operator comes from the selected address; change it on the address page */}
+                      {selectedAddress && (
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-gray-600 dark:text-gray-400">
+                            Paying with{" "}
+                            <span className="font-semibold text-black dark:text-gray-200">
+                              {operatorNameFor(selectedAddress)}
+                            </span>{" "}
+                            · {selectedAddress.phone}
+                          </span>
+                          <Link
+                            href="/add-new-address"
+                            className="text-shop-dark-yellow dark:text-shop-golden font-medium hover:underline"
+                          >
+                            Change
+                          </Link>
+                        </div>
+                      )}
 
                       {!selectedAddress && (
                         <div>

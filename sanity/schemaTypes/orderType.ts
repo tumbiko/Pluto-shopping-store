@@ -233,6 +233,14 @@ export const orderType = defineType({
       type: "datetime",
       validation: (Rule) => Rule.required(),
     }),
+
+    defineField({
+      name: "confirmationEmailSentAt",
+      title: "Confirmation Email Sent At",
+      type: "datetime",
+      description: "Set automatically when the order confirmation email is sent.",
+      readOnly: true,
+    }),
   ],
 
   preview: {

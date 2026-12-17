@@ -14,6 +14,7 @@ import { Home, Plus, Edit3, Trash2, Check, X } from 'lucide-react';
 import Image from 'next/image';
 import { noaddress } from '@/images';
 import { client } from '@/sanity/lib/client';
+import { detectOperatorFromPhone, OPERATOR_REF_IDS } from '@/lib/mobileOperator';
 
 export interface Address {
   _id: string;
@@ -39,17 +40,8 @@ interface Operator {
   ref_id: string;
 }
 
-const operatorRefMap: Record<string, string> = {
-  tnm: '27494cb5-ba9e-437f-a114-4e7a7686bcca',
-  airtel: '20be6c20-adeb-4b5b-a7ba-0769820df4fb',
-};
-
-const detectOperator = (phone?: string) => {
-  const p = (phone || '').replace(/\D/g, '');
-  if (p.startsWith('88') || p.startsWith('89')) return 'tnm';
-  if (p.startsWith('97') || p.startsWith('98') || p.startsWith('99')) return 'airtel';
-  return '';
-};
+const operatorRefMap = OPERATOR_REF_IDS;
+const detectOperator = detectOperatorFromPhone;
 
 const AddNewAddressPage: React.FC = () => {
   const { user } = useUser();
@@ -127,9 +119,19 @@ const AddNewAddressPage: React.FC = () => {
     }
     if (phone) {
       const detected = detectOperator(phone);
-      return operatorRefMap[detected] ?? '';
+      return detected ? operatorRefMap[detected] : '';
     }
     return '';
+  };
+
+  // Operator id (as used by the selects) for a phone's prefix, or '' if unknown
+  const operatorIdForPhone = (phone: string) => {
+    const detected = detectOperator(phone);
+    if (!detected) return '';
+    const match =
+      operators.find((op) => op.ref_id === operatorRefMap[detected]) ||
+      operators.find((op) => op.short_code?.toLowerCase() === detected);
+    return match ? String(match.id) : '';
   };
 
   const getOperatorDisplay = (addr: Address) => {
@@ -144,15 +146,16 @@ const AddNewAddressPage: React.FC = () => {
     return match ? match.name : addr.operatorRefId ?? addr.operator ?? '';
   };
 
-  // handle phone change when adding -> detect operator id if we have it
+  // Phone change: pick the operator from the prefix (099/098 Airtel, 088/089 TNM).
+  // Unknown prefixes leave the current choice alone, and the user can still
+  // change the operator by hand afterwards.
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const phone = e.target.value;
-    const detected = detectOperator(phone);
-    const matchedOperator = operators.find((op) => op.short_code?.toLowerCase() === detected?.toLowerCase());
+    const detectedId = operatorIdForPhone(phone);
     setFormData((prev) => ({
       ...prev,
       phone,
-      operator: matchedOperator ? String(matchedOperator.id) : prev.operator,
+      operator: detectedId || prev.operator,
     }));
   };
 
@@ -496,9 +499,15 @@ const AddNewAddressPage: React.FC = () => {
                                   />
                                   <Input
                                     value={String(editForm?.phone ?? '')}
-                                    onChange={(e) =>
-                                      setEditForm((s) => ({ ...(s ?? {}), phone: e.target.value }))
-                                    }
+                                    onChange={(e) => {
+                                      const phone = e.target.value;
+                                      const detectedId = operatorIdForPhone(phone);
+                                      setEditForm((s) => ({
+                                        ...(s ?? {}),
+                                        phone,
+                                        ...(detectedId ? { operator: detectedId } : {}),
+                                      }));
+                                    }}
                                     placeholder="Phone"
                                   />
                                 </div>
@@ -626,7 +635,15 @@ const AddNewAddressPage: React.FC = () => {
                     </div>
                     <div>
                       <Label htmlFor="phone">Phone</Label>
-                      <Input id="phone" value={formData.phone} onChange={handlePhoneChange} required />
+                      <Input
+                        id="phone"
+                        type="tel"
+                        inputMode="tel"
+                        placeholder="e.g. 0991 234 567"
+                        value={formData.phone}
+                        onChange={handlePhoneChange}
+                        required
+                      />
                     </div>
                   </div>
 
@@ -646,6 +663,9 @@ const AddNewAddressPage: React.FC = () => {
                         </option>
                       ))}
                     </select>
+                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                      Filled in from your number (099/098 Airtel, 088/089 TNM). You can still change it.
+                    </p>
                   </div>
 
                   <div className="flex items-center justify-between">
