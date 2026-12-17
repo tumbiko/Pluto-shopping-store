@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { detectOperatorFromPhone, OPERATOR_REF_IDS } from "@/lib/mobileOperator";
 import { writeClient} from "@/sanity/lib/writeclient";
 import {client} from "@/sanity/lib/client"
 
@@ -103,14 +104,11 @@ async function resolveOperatorRefId(operator?: string, phone?: string): Promise<
 
   // fallback: try basic detection by phone prefix (small heuristic)
   if (phone) {
-    const p = phone.replace(/\D/g, "");
-    if (p.startsWith("88") || p.startsWith("89")) {
-      const tnm = operators.find((o) => String(o.short_code).toLowerCase() === "tnm");
-      return tnm?.ref_id ?? null;
-    }
-    if (p.startsWith("97") || p.startsWith("98") || p.startsWith("99")) {
-      const airtel = operators.find((o) => String(o.short_code).toLowerCase() === "airtel");
-      return airtel?.ref_id ?? null;
+    // 099/098 → Airtel, 088/089 → TNM (handles 0…, +265…, spaces)
+    const detected = detectOperatorFromPhone(phone);
+    if (detected) {
+      const op = operators.find((o) => String(o.short_code).toLowerCase() === detected);
+      return op?.ref_id ?? OPERATOR_REF_IDS[detected];
     }
   }
 
