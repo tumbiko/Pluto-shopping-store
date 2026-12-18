@@ -47,6 +47,31 @@ export const orderType = defineType({
         }),
 
         defineField({
+          name: "refId",
+          title: "Reference ID",
+          description: "PayChangu / network reference for this payment",
+          type: "string",
+        }),
+
+        defineField({
+          name: "mobile",
+          title: "Paid From (mobile number)",
+          type: "string",
+        }),
+
+        defineField({
+          name: "mobileMoneyProvider",
+          title: "Mobile Money Provider",
+          type: "string",
+        }),
+
+        defineField({
+          name: "transactionCharges",
+          title: "Transaction Charges (MWK)",
+          type: "number",
+        }),
+
+        defineField({
           name: "status",
           title: "Payment Status",
           type: "string",

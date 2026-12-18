@@ -54,7 +54,7 @@ export async function GET(req: NextRequest) {
 
           if (!sanityOrder && order.payChanguChargeId) {
             sanityOrder = await backendClient.fetch(
-              `*[_type == "order" && paychangu.chargeId == $chargeId][0]`,
+              `*[_type == "order" && (paychangu.charge_id == $chargeId || paychangu.chargeId == $chargeId)][0]`,
               { chargeId: order.payChanguChargeId }
             );
           }

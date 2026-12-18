@@ -81,7 +81,7 @@ export async function POST(req: NextRequest) {
         }
         
         if (!sanityOrder && chargeId) {
-          sanityOrder = await backendClient.fetch(`*[_type == "order" && paychangu.chargeId == $chargeId][0]`, { chargeId });
+          sanityOrder = await backendClient.fetch(`*[_type == "order" && (paychangu.charge_id == $chargeId || paychangu.chargeId == $chargeId)][0]`, { chargeId });
         }
         
         if (!sanityOrder && chargeId) {
@@ -96,15 +96,17 @@ export async function POST(req: NextRequest) {
             .set({
               status: "paid",
               paychangu: {
-                chargeId: chargeId,
-                refId: txRef || chargeId,
-                amount: paymentData.amount,
-                mobile: paymentData.mobile,
-                mobileMoneyProvider: paymentData.mobile_money?.name,
-                transactionCharges: paymentData.transaction_charges,
-                status: "verified",
+                transactionId: paymentData.trans_id ? String(paymentData.trans_id) : chargeId,
+                charge_id: chargeId,
+                refId: txRef ? String(txRef) : chargeId,
+                status: "success",
+                amount: Number(paymentData.amount) || 0,
+                currency: paymentData.currency_code || "MWK",
+                mobile: paymentData.mobile ?? null,
+                mobileMoneyProvider: paymentData.mobile_money?.name ?? null,
+                transactionCharges: Number(paymentData.transaction_charges?.amount) || 0,
                 verified: true,
-                completedAt: paymentData.completed_at || new Date().toISOString(),
+                paidAt: paymentData.completed_at || new Date().toISOString(),
               }
             })
             .commit();

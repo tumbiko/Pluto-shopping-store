@@ -7,6 +7,7 @@ import { motion } from "motion/react";
 import { Check, Home, Package, ShoppingBag, Clock } from "lucide-react";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
+import RatePurchase from "@/components/reviews/RatePurchase";
 
 // ---- Proper types for PayChangu Verify Response ----
 
@@ -224,6 +225,9 @@ const SuccessPageContent = () => {
             </span>
           </div>
         </div>
+
+        {/* Ask for a rating once the payment is confirmed */}
+        {paymentStatus === "paid" && chargeId && <RatePurchase orderNumber={chargeId} />}
 
         {/* Buttons */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-2">

@@ -37,7 +37,7 @@ export async function createOrderInSanity(items: GroupedCartItems[], metadata: M
       0
     ),
 
-    currency: 'USD', // update if needed
+    currency: 'MWK',
     amountDiscount: 0,
 
     address: metadata.address
@@ -64,7 +64,7 @@ export async function createOrderInSanity(items: GroupedCartItems[], metadata: M
       status: 'initialized',
       payment_url: '',
       amount: 0,
-      currency: 'USD',
+      currency: 'MWK',
       verified: false,
     },
   };

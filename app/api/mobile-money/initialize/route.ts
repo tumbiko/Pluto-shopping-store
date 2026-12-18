@@ -105,7 +105,7 @@ export async function POST(req: NextRequest) {
           { localOrderNumber }
         );
         if (sanityOrder?._id) {
-          await backendClient.patch(sanityOrder._id).set({ paychangu: { chargeId: String(chargeId) } }).commit();
+          await backendClient.patch(sanityOrder._id).set({ "paychangu.charge_id": String(chargeId) }).commit();
         }
         console.log(`✅ Updated pending order ${localOrderNumber} with PayChangu charge_id: ${chargeId}`);
       } catch (err) {

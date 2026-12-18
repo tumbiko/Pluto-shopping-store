@@ -51,8 +51,11 @@ export default function WriteReview({ productId }: { productId: string }) {
           setTitle(data.existing.title ?? "");
           setComment(data.existing.comment ?? "");
         }
+        // Stars tapped on the "Rate your purchase" card arrive as ?rate=1..5
+        const preset = Number(new URLSearchParams(window.location.search).get("rate"));
+        if (data.canReview && preset >= 1 && preset <= 5) setRating(preset);
         // Opened from a "Write a review" link → show the form straight away
-        if (data.canReview && !data.existing && window.location.hash === "#write-review") setOpen(true);
+        if (data.canReview && window.location.hash === "#write-review" && (!data.existing || preset)) setOpen(true);
       })
       .catch(() => !cancelled && setElig({ signedIn: true, canReview: false, existing: null }));
     return () => {
