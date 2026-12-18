@@ -1,17 +1,12 @@
 import Link from "next/link";
 import React from "react";
-import { Clock, Mail, MessageCircle, Phone } from "lucide-react";
 import Container from "@/components/Container";
-import { INFO_PAGES, STORE } from "@/lib/storeInfo";
+import { INFO_PAGES } from "@/lib/storeInfo";
 import { cn } from "@/lib/utils";
-
-/** Keeps the heading band and the page body on the same centred width */
-const WIDTH = "mx-auto w-full max-w-7xl";
 
 /**
  * Shared layout for the store information pages: heading band, a side menu
- * of all info pages (horizontal chips on phones), a readable content column,
- * and on wide screens a "Need help?" panel (except on the Contact page itself).
+ * of all info pages (horizontal chips on phones), and a readable content column.
  */
 export default function InfoPage({
   current,
@@ -27,12 +22,10 @@ export default function InfoPage({
   lastUpdated?: string;
   children: React.ReactNode;
 }) {
-  const showHelp = current !== "/contact";
-
   return (
     <div className="bg-gray-50 dark:bg-[#121212] transition-colors duration-300">
       <div className="border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-[#1a1a1a]">
-        <Container className={cn(WIDTH, "py-10 md:py-14")}>
+        <Container className="py-10 md:py-14">
           <nav aria-label="Breadcrumb" className="text-xs text-gray-500 dark:text-gray-400 mb-3">
             <Link href="/" className="hover:text-shop-dark-yellow dark:hover:text-shop-golden">
               Home
@@ -52,13 +45,8 @@ export default function InfoPage({
         </Container>
       </div>
 
-      <Container className={cn(WIDTH, "py-8 md:py-12")}>
-        <div
-          className={cn(
-            "grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[220px_minmax(0,1fr)]",
-            showHelp && "xl:grid-cols-[220px_minmax(0,1fr)_260px]"
-          )}
-        >
+      <Container className="py-8 md:py-12">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[220px_minmax(0,1fr)]">
           <aside className="min-w-0">
             <nav
               aria-label="Store information"
@@ -87,7 +75,7 @@ export default function InfoPage({
 
           <article
             className={cn(
-              "min-w-0 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#1a1a1a] p-6 md:p-10",
+              "min-w-0 w-full max-w-5xl mx-auto rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#1a1a1a] p-6 md:p-10",
               "text-[15px] leading-7 text-gray-700 dark:text-gray-300",
               "[&_p]:mb-4 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-6 [&_li]:mb-1.5 [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:pl-6",
               "[&_a]:text-shop-dark-yellow dark:[&_a]:text-shop-golden [&_a]:underline [&_a]:underline-offset-2",
@@ -96,53 +84,9 @@ export default function InfoPage({
           >
             {children}
           </article>
-
-          {showHelp && <HelpPanel />}
         </div>
       </Container>
     </div>
-  );
-}
-
-/** "Need help?" contact panel beside the content on wide screens */
-function HelpPanel() {
-  const row = "flex items-start gap-3 rounded-lg p-2 -mx-2 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors";
-  const icon = "mt-0.5 h-4 w-4 shrink-0 text-shop-dark-yellow dark:text-shop-golden";
-  return (
-    <aside aria-label="Contact us" className="hidden xl:block min-w-0">
-      <div className="sticky top-24 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#1a1a1a] p-5">
-        <p className="font-semibold text-gray-900 dark:text-white">Need help?</p>
-        <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">We&apos;re happy to answer any question.</p>
-        <div className="mt-4 space-y-1 text-sm">
-          <a href={`tel:${STORE.phone.replace(/\s/g, "")}`} className={row}>
-            <Phone className={icon} aria-hidden="true" />
-            <span className="text-gray-800 dark:text-gray-200">{STORE.phone}</span>
-          </a>
-          <a href={`https://wa.me/${STORE.whatsapp}`} target="_blank" rel="noopener noreferrer" className={row}>
-            <MessageCircle className={icon} aria-hidden="true" />
-            <span className="text-gray-800 dark:text-gray-200">Chat on WhatsApp</span>
-          </a>
-          <a href={`mailto:${STORE.email}`} className={row}>
-            <Mail className={icon} aria-hidden="true" />
-            <span className="break-all text-gray-800 dark:text-gray-200">{STORE.email}</span>
-          </a>
-          <div className="flex items-start gap-3 p-2 -mx-2">
-            <Clock className={icon} aria-hidden="true" />
-            <span className="text-gray-600 dark:text-gray-400">
-              {STORE.hours}
-              <br />
-              <span className="text-xs">{STORE.hoursNote}</span>
-            </span>
-          </div>
-        </div>
-        <Link
-          href="/contact"
-          className="mt-4 flex items-center justify-center rounded-full bg-shop-dark-yellow hover:bg-shop-golden px-4 py-2 text-sm font-semibold text-white transition-colors"
-        >
-          Send us a message
-        </Link>
-      </div>
-    </aside>
   );
 }
 
