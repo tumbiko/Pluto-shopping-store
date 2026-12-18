@@ -219,11 +219,17 @@ const handleCheckout = async () => {
       body: JSON.stringify(payload),
     });
 
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     console.log("📤 Mobile Money charge response:", data);
 
+    // Payment could not be started (nothing was charged): stay on the cart and say why
     if (!res.ok || data.status !== "success") {
-      window.location.href = "/payment/failed";
+      toast.error(
+        data?.message && data.message !== "Payment initiated"
+          ? `${data.message}`
+          : "We couldn't start your payment. You have not been charged. Please try again.",
+        { duration: 7000 }
+      );
       return;
     }
 
@@ -241,7 +247,7 @@ if (verificationStatus === "success") {
 }
   } catch (error) {
     console.error("❌ PayChangu API error:", error);
-    window.location.href = "/payment/failed";
+    toast.error("We couldn't reach the payment service. Check your connection and try again.", { duration: 7000 });
   } finally {
     setLoading(false);
   }

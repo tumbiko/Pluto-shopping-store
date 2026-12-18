@@ -8,5 +8,6 @@ export const backendClient = createClient({
   apiVersion,
   useCdn: true, // Set to false if statically generating pages, using ISR or tag-based revalidation
   //  revalidation
-  token: process.env.SANITY_API_TOKEN,
+  // Falls back to the write token so orders still save if SANITY_API_TOKEN is missing
+  token: process.env.SANITY_API_TOKEN || process.env.SANITY_API_WRITE_TOKEN,
 });
