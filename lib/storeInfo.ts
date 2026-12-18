@@ -17,7 +17,7 @@ export const STORE = {
   phone: "+265 992 047 025",
   /** Digits only, with country code, for wa.me links */
   whatsapp: "265992047025",
-  email: "vitumbiko2121@gmail.com",
+  email: "plutoshoppingstore@gmail.com",
   hours: "Mon – Sat: 10:00 AM – 7:00 PM",
   hoursNote: "Closed on Sundays and public holidays",
   /** Shown as "Last updated" on the policy pages */
