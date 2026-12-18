@@ -1,9 +1,20 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { Search, Package, Clock, Truck, CheckCircle, AlertCircle } from "lucide-react";
+import { Search, Package, Clock, Truck, CheckCircle, AlertCircle, BadgeCheck, PackageCheck, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { PURCHASED_STATUSES } from "@/lib/reviewRules";
+import toast from "react-hot-toast";
+import { RECEIVABLE_STATUSES } from "@/lib/reviewRules";
+import { RETURNS } from "@/lib/storeInfo";
+import RateStars from "@/components/reviews/RateStars";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import Image from "next/image";
 import { urlFor } from "@/sanity/lib/image";
 import PriceFormatter from "@/components/ui/PriceFormatter";
@@ -11,11 +22,39 @@ import { MyOrder } from "@/Actions/getMyOrders";
 
 interface TrackDeliveryClientProps {
   orders: MyOrder[];
+  /** Products this customer has already reviewed */
+  reviewedIds: string[];
 }
 
-export default function TrackDeliveryClient({ orders }: TrackDeliveryClientProps) {
+export default function TrackDeliveryClient({ orders: initialOrders, reviewedIds }: TrackDeliveryClientProps) {
+  const [orders, setOrders] = useState(initialOrders);
   const [activeTab, setActiveTab] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [confirming, setConfirming] = useState<MyOrder | null>(null);
+  const [saving, setSaving] = useState(false);
+  const reviewed = useMemo(() => new Set(reviewedIds), [reviewedIds]);
+
+  const confirmReceived = async () => {
+    if (!confirming) return;
+    setSaving(true);
+    try {
+      const res = await fetch("/api/orders/received", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId: confirming._id }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+      const receivedAt = new Date().toISOString();
+      setOrders((prev) => prev.map((o) => (o._id === confirming._id ? { ...o, status: "delivered", receivedAt } : o)));
+      toast.success("Thanks for confirming! You can now rate your purchase.");
+      setConfirming(null);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   // Helper to map tab key to allowed Sanity statuses
   const getStatusesForTab = (tab: string): string[] | null => {
@@ -170,13 +209,22 @@ export default function TrackDeliveryClient({ orders }: TrackDeliveryClientProps
                       <div className="mt-1">
                         <PriceFormatter amount={item.product?.price * item.quantity} className="text-sm font-bold text-gray-900 dark:text-gray-100" />
                       </div>
-                      {PURCHASED_STATUSES.includes(order.status || "") && item.product?.slug?.current && (
-                        <Link
-                          href={`/product/${item.product.slug.current}#write-review`}
-                          className="mt-2 inline-flex items-center gap-1 rounded-full border border-shop-dark-yellow/40 px-3 py-1 text-xs font-semibold text-shop-dark-yellow dark:text-shop-golden hover:bg-shop-dark-yellow/10 transition-colors"
-                        >
-                          ★ Write a review
-                        </Link>
+                      {order.status === "delivered" && item.product?.slug?.current && (
+                        <div className="mt-2">
+                          {reviewed.has(item.product._id) ? (
+                            <Link
+                              href={`/product/${item.product.slug.current}#write-review`}
+                              className="inline-flex items-center gap-1 text-xs font-medium text-green-700 dark:text-green-400 hover:underline"
+                            >
+                              <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" /> Reviewed · edit
+                            </Link>
+                          ) : (
+                            <>
+                              <p className="text-xs text-gray-500 dark:text-gray-400">Rate this product</p>
+                              <RateStars slug={item.product.slug.current} name={item.product.name} />
+                            </>
+                          )}
+                        </div>
                       )}
                     </div>
                   </div>
@@ -188,6 +236,28 @@ export default function TrackDeliveryClient({ orders }: TrackDeliveryClientProps
                 <span className="text-sm text-gray-500 dark:text-gray-400">Order Total</span>
                 <PriceFormatter amount={order.totalPrice} className="text-lg md:text-xl font-bold text-gray-900 dark:text-white" />
               </div>
+
+              {RECEIVABLE_STATUSES.includes(order.status || "") && (
+                <div className="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl bg-gray-50 dark:bg-[#121212] px-4 py-3">
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                    Got your order? Let us know, then rate what you bought.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setConfirming(order)}
+                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-green-600 hover:bg-green-500 px-5 py-2 text-sm font-semibold text-white transition-colors"
+                  >
+                    <PackageCheck className="h-4 w-4" aria-hidden="true" /> I&apos;ve received my order
+                  </button>
+                </div>
+              )}
+
+              {order.status === "delivered" && order.receivedAt && (
+                <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
+                  You confirmed receiving this order on{" "}
+                  {new Date(order.receivedAt).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}.
+                </p>
+              )}
             </div>
           ))
         ) : (
@@ -212,6 +282,44 @@ export default function TrackDeliveryClient({ orders }: TrackDeliveryClientProps
           </div>
         )}
       </div>
+
+      <Dialog open={!!confirming} onOpenChange={(open) => !open && !saving && setConfirming(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Have you received this order?</DialogTitle>
+            <DialogDescription>
+              Order <span className="font-mono font-semibold">{confirming?.orderNumber}</span>. Only confirm once every item
+              has arrived and you&apos;ve checked it.
+            </DialogDescription>
+          </DialogHeader>
+          <p className="text-sm text-gray-600 dark:text-gray-400">
+            Something missing, damaged or not what you ordered?{" "}
+            <Link href="/contact" className="font-medium text-shop-dark-yellow dark:text-shop-golden underline underline-offset-2">
+              Contact us
+            </Link>{" "}
+            within {RETURNS.reportDamageWithinDays} days instead.
+          </p>
+          <DialogFooter className="gap-2 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => setConfirming(null)}
+              disabled={saving}
+              className="rounded-full border border-gray-200 dark:border-gray-700 px-5 py-2 text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors disabled:opacity-60"
+            >
+              Not yet
+            </button>
+            <button
+              type="button"
+              onClick={confirmReceived}
+              disabled={saving}
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-green-600 hover:bg-green-500 px-5 py-2 text-sm font-semibold text-white transition-colors disabled:opacity-60"
+            >
+              {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+              Yes, I&apos;ve received it
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

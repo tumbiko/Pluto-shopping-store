@@ -7,7 +7,6 @@ import { motion } from "motion/react";
 import { Check, Home, Package, ShoppingBag, Clock } from "lucide-react";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
-import RatePurchase from "@/components/reviews/RatePurchase";
 
 // ---- Proper types for PayChangu Verify Response ----
 
@@ -226,8 +225,13 @@ const SuccessPageContent = () => {
           </div>
         </div>
 
-        {/* Ask for a rating once the payment is confirmed */}
-        {paymentStatus === "paid" && chargeId && <RatePurchase orderNumber={chargeId} />}
+        {/* Reviews open once the customer confirms the order arrived */}
+        {paymentStatus === "paid" && (
+          <p className="rounded-xl bg-amber-50/70 dark:bg-amber-950/10 border border-amber-200 dark:border-amber-900/40 px-4 py-3 text-left text-sm text-gray-700 dark:text-gray-300">
+            <span className="font-semibold text-gray-900 dark:text-white">When your order arrives,</span> tap
+            &ldquo;I&apos;ve received my order&rdquo; on your Orders page. You can then rate what you bought.
+          </p>
+        )}
 
         {/* Buttons */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-2">

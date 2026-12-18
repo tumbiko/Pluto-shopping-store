@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SignInButton, useUser } from "@clerk/nextjs";
 import toast from "react-hot-toast";
-import { Loader2, PenLine, ShieldCheck } from "lucide-react";
+import { Loader2, PackageCheck, PenLine, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -22,6 +23,8 @@ interface Existing {
 interface Eligibility {
   signedIn: boolean;
   canReview: boolean;
+  /** Bought it, but hasn't marked the order as received yet */
+  awaitingDelivery?: boolean;
   existing: Existing | null;
 }
 
@@ -121,13 +124,33 @@ export default function WriteReview({ productId }: { productId: string }) {
     );
   }
 
+  if (!elig.canReview && !elig.existing && elig.awaitingDelivery) {
+    return (
+      <div className={cn(box, "flex gap-3")}>
+        <PackageCheck className="h-5 w-5 shrink-0 text-green-600 dark:text-green-400 mt-0.5" aria-hidden="true" />
+        <div className="text-sm text-gray-600 dark:text-gray-400">
+          <p>
+            <span className="font-semibold text-gray-900 dark:text-white">Thanks for your order!</span> You can review this
+            product once it arrives. When you have it, tap &ldquo;I&apos;ve received my order&rdquo; on your Orders page.
+          </p>
+          <Link
+            href="/trackdelivery"
+            className="mt-2 inline-block font-medium text-shop-dark-yellow dark:text-shop-golden underline underline-offset-2"
+          >
+            Go to my orders
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   if (!elig.canReview && !elig.existing) {
     return (
       <div className={cn(box, "flex gap-3")}>
         <ShieldCheck className="h-5 w-5 shrink-0 text-green-600 dark:text-green-400 mt-0.5" aria-hidden="true" />
         <p className="text-sm text-gray-600 dark:text-gray-400">
           <span className="font-semibold text-gray-900 dark:text-white">Reviews are from verified buyers only.</span> Once
-          you&apos;ve bought this product and your payment is confirmed, you can review it here.
+          you&apos;ve bought this product and it has arrived, you can review it here.
         </p>
       </div>
     );

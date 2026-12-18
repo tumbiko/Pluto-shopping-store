@@ -10,10 +10,11 @@
  *   review is hidden in Sanity Studio).
  */
 import { backendClient } from "@/sanity/lib/backendClient";
+import { RECEIVABLE_STATUSES, REVIEWABLE_STATUSES } from "@/lib/reviewRules";
 
-import { PURCHASED_STATUSES } from "@/lib/reviewRules";
-
-export { PURCHASED_STATUSES };
+// Uncached reads: eligibility must see an order the moment it is marked received,
+// and a new rating must count the review that was just saved
+const liveClient = backendClient.withConfig({ useCdn: false });
 
 export interface PublicReview {
   _id: string;
@@ -88,7 +89,7 @@ export async function getProductReviews(productId: string): Promise<{ reviews: P
 
 /** Recalculate and store a product's rating summary */
 export async function recomputeProductRating(productId: string): Promise<ReviewStats> {
-  const ratings = await backendClient.fetch<number[]>(
+  const ratings = await liveClient.fetch<number[]>(
     `*[_type == "review" && product._ref == $pid && status == "published"].rating`,
     { pid: productId }
   );
@@ -97,19 +98,28 @@ export async function recomputeProductRating(productId: string): Promise<ReviewS
   return stats;
 }
 
-/** Most recent qualifying order in which this customer bought the product, or null */
+/** Most recent delivered order in which this customer bought the product, or null */
 export async function findPurchase(userId: string, productId: string): Promise<{ orderNumber: string } | null> {
-  return backendClient.fetch<{ orderNumber: string } | null>(
+  return liveClient.fetch<{ orderNumber: string } | null>(
     `*[_type == "order" && clerkUserId == $uid && status in $statuses && $pid in products[].product._ref]
       | order(orderDate desc)[0]{ orderNumber }`,
-    { uid: userId, pid: productId, statuses: PURCHASED_STATUSES }
+    { uid: userId, pid: productId, statuses: REVIEWABLE_STATUSES }
   );
+}
+
+/** True when the customer has paid for the product but hasn't confirmed receiving it yet */
+export async function hasUndeliveredPurchase(userId: string, productId: string): Promise<boolean> {
+  const count = await liveClient.fetch<number>(
+    `count(*[_type == "order" && clerkUserId == $uid && status in $statuses && $pid in products[].product._ref])`,
+    { uid: userId, pid: productId, statuses: RECEIVABLE_STATUSES }
+  );
+  return count > 0;
 }
 
 /** The customer's own review of a product, if any (any status) */
 export async function getOwnReview(userId: string, productId: string) {
-  return backendClient.fetch<(PublicReview & { status?: string }) | null>(
-    `*[_id == $id][0]{ _id, rating, title, comment, status, createdAt, updatedAt }`,
+  return liveClient.fetch<(PublicReview & { status?: string; orderNumber?: string }) | null>(
+    `*[_id == $id][0]{ _id, rating, title, comment, status, orderNumber, createdAt, updatedAt }`,
     { id: reviewDocId(productId, userId) }
   );
 }

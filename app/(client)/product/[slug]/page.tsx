@@ -5,15 +5,12 @@ import ImageView from '@/components/ui/ImageView';
 import PriceView from '@/components/ui/PriceView';
 import TabNavigation from '@/components/ui/TabNavigation';
 import { getProductBySlug } from '@/sanity/queries';
-import { CornerDownLeft, Truck } from 'lucide-react';
 import StarRating from '@/components/reviews/StarRating';
 import ReviewsSection from '@/components/reviews/ReviewsSection';
 import { getProductReviews } from '@/lib/reviews';
 import React from 'react';
-import { FaRegQuestionCircle } from 'react-icons/fa';
-import { FiShare2 } from 'react-icons/fi';
-import { RxBorderSplit } from 'react-icons/rx';
-import { TbTruckDelivery } from 'react-icons/tb';
+import ProductActions from '@/components/product/ProductActions';
+import { getCompareItems } from '@/lib/productCompare';
 import { notFound } from 'next/navigation';
 import { Product } from '@/sanity.types'; // <-- Import your Product type
 
@@ -50,7 +47,10 @@ const SingleProductPage = async ({
   // Cast the sanitized object to Product so the UI components expecting Product type are satisfied.
   // This is safe because we've removed null/undefined entries from arrays.
   const product = sanitized as Product;
-  const { reviews, stats } = await getProductReviews(product._id);
+  const [{ reviews, stats }, compare] = await Promise.all([
+    getProductReviews(product._id),
+    getCompareItems(product._id),
+  ]);
 
   return (
     <>
@@ -109,45 +109,7 @@ const SingleProductPage = async ({
             </span>
           </p>
 
-          <div className="flex flex-wrap items-center cursor-pointer justify-between gap-2.5 border-b border-b-gray-200 py-5 -mt-2">
-            <div className="flex items-center gap-2 text-sm text-black hover:text-red-600 hoverEffect">
-              <RxBorderSplit className="text-lg" />
-              <p>Compare color</p>
-            </div>
-            <div className="flex items-center gap-2 text-sm text-black hover:text-red-600 hoverEffect">
-              <FaRegQuestionCircle className="text-lg" />
-              <p>Ask a question</p>
-            </div>
-            <div className="flex items-center gap-2 text-sm text-black hover:text-red-600 hoverEffect">
-              <TbTruckDelivery className="text-lg" />
-              <p>Delivery & Return</p>
-            </div>
-            <div className="flex items-center gap-2 text-sm text-black hover:text-red-600 hoverEffect">
-              <FiShare2 className="text-lg" />
-              <p>Share</p>
-            </div>
-          </div>
-
-          <div className="flex flex-col">
-            <div className="border border-shop-light-bg/25 border-b-0 p-3 flex items-center gap-2.5">
-              <Truck size={30} className="text-shop-blue" />
-              <div>
-                <p className="text-base font-semibold text-black">Free Delivery</p>
-                <p className="text-sm text-gray-500 underline underline-offset-2">
-                  Enter your Postal code for Delivey Availability.
-                </p>
-              </div>
-            </div>
-            <div className="border border-lightColor/25 p-3 flex items-center gap-2.5">
-              <CornerDownLeft size={30} className="text-shop-blue" />
-              <div>
-                <p className="text-base font-semibold text-black">Return Delivery</p>
-                <p className="text-sm text-gray-500 ">
-                  Free 30days Delivery Returns. <span className="underline underline-offset-2">Details</span>
-                </p>
-              </div>
-            </div>
-          </div>
+          <ProductActions compare={compare} />
         </div>
       </Container>
 

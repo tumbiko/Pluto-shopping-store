@@ -253,6 +253,15 @@ export const orderType = defineType({
     }),
 
     defineField({
+      name: "receivedAt",
+      title: "Received (confirmed by customer)",
+      type: "datetime",
+      description:
+        "Set when the customer taps \"I've received my order\" on Track your order. Delivered orders unlock product reviews.",
+      readOnly: true,
+    }),
+
+    defineField({
       name: "orderDate",
       title: "Order Date",
       type: "datetime",

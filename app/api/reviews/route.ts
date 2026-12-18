@@ -1,10 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { backendClient } from "@/sanity/lib/backendClient";
-import { displayName, findPurchase, getOwnReview, recomputeProductRating, reviewDocId } from "@/lib/reviews";
+import {
+  displayName,
+  findPurchase,
+  getOwnReview,
+  hasUndeliveredPurchase,
+  recomputeProductRating,
+  reviewDocId,
+} from "@/lib/reviews";
 
 /**
  * GET  /api/reviews?productId=…  → can the signed-in customer review this product?
+ *   Reviews open once the order is delivered (the customer taps "I've received my order").
  * POST /api/reviews               → create or update the customer's review
  *   body: { productId, rating (1–5), title?, comment }
  */
@@ -22,6 +30,8 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({
     signedIn: true,
     canReview: Boolean(purchase),
+    // Bought it but hasn't marked the order as received yet
+    awaitingDelivery: !purchase && !existing ? await hasUndeliveredPurchase(userId, productId) : false,
     existing: existing ?? null,
   });
 }
@@ -48,10 +58,11 @@ export async function POST(req: NextRequest) {
   if (comment.length < 10)
     return NextResponse.json({ error: "Please write at least a sentence about the product (10+ characters)." }, { status: 400 });
 
-  const purchase = await findPurchase(userId, productId);
-  if (!purchase) {
+  const [purchase, existing] = await Promise.all([findPurchase(userId, productId), getOwnReview(userId, productId)]);
+  // New reviews need a delivered order; a customer can always edit a review they already wrote
+  if (!purchase && !existing) {
     return NextResponse.json(
-      { error: "Only customers who have bought this product can review it." },
+      { error: "You can review this product once your order has arrived and you've marked it as received." },
       { status: 403 }
     );
   }
@@ -59,7 +70,6 @@ export async function POST(req: NextRequest) {
   const user = await currentUser();
   const now = new Date().toISOString();
   const id = reviewDocId(productId, userId);
-  const existing = await getOwnReview(userId, productId);
 
   try {
     await backendClient.createOrReplace({
@@ -73,7 +83,7 @@ export async function POST(req: NextRequest) {
       status: existing?.status === "hidden" ? "hidden" : "published",
       authorName: displayName(user?.firstName, user?.lastName),
       clerkUserId: userId,
-      orderNumber: purchase.orderNumber,
+      orderNumber: purchase?.orderNumber ?? existing?.orderNumber,
       verifiedPurchase: true,
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
