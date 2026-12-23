@@ -10,6 +10,7 @@ import ReviewsSection from '@/components/reviews/ReviewsSection';
 import { getProductReviews } from '@/lib/reviews';
 import React from 'react';
 import ProductActions from '@/components/product/ProductActions';
+import TrackProductView from '@/components/product/TrackProductView';
 import { getCompareItems } from '@/lib/productCompare';
 import { notFound } from 'next/navigation';
 import { Product } from '@/sanity.types'; // <-- Import your Product type
@@ -113,6 +114,7 @@ const SingleProductPage = async ({
         </div>
       </Container>
 
+      <TrackProductView productId={product._id} />
       <TabNavigation
         product={product}
         reviewCount={stats.count}

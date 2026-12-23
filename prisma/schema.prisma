@@ -52,3 +52,15 @@ model Order {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+// ─── Product views (analytics) ───────────────────────────────────────────────
+
+// One row per product per day; a view adds 1 to that day's count
+model ProductView {
+  productId String
+  day       DateTime @db.Date
+  views     Int      @default(0)
+
+  @@id([productId, day])
+  @@index([day])
+}

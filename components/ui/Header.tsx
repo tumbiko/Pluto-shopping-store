@@ -8,7 +8,9 @@ import FavoriteButton from './FavoriteButton';
 import SignIn from './SignIn';
 import MobileMenu from './MobileMenu';
 import { currentUser } from '@clerk/nextjs/server';
-import { ClerkLoaded, Show, UserButton } from '@clerk/nextjs';
+import { ClerkLoaded, Show } from '@clerk/nextjs';
+import AccountButton from './AccountButton';
+import { isAdminUser } from '@/lib/admin';
 
 const Header = async () => {
   const user = await currentUser();
@@ -32,7 +34,7 @@ const Header = async () => {
           
           <ClerkLoaded>
             <Show when="signed-in">
-              <UserButton />
+              <AccountButton isAdmin={isAdminUser(user)} />
             </Show>
             {!user && <SignIn />}
           </ClerkLoaded>
